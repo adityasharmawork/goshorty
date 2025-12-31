@@ -87,7 +87,7 @@ func ShortURLHandler(w http.ResponseWriter, r *http.Request) {
 
 	// fmt.Fprintf(w, shortURL)
 
-	response := struct{
+	response := struct {
 		ShortURL string `json:"short_url"`
 	}{ShortURL: shortURL_}
 
@@ -98,6 +98,18 @@ func ShortURLHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+}
+
+func redirectURLHandler(w http.ResponseWriter, r *http.Request) {
+	id := r.URL.Path[len("/redirect/"):]
+	url, err := getURL(id)
+	if err != nil {
+		fmt.Println("Error:", err)
+		http.Error(w, "Invalid Request", http.StatusNotFound)
+		return
+	}
+
+	http.Redirect(w, r, url.OriginalURL, http.StatusFound)
 }
 
 func main() {
@@ -111,6 +123,9 @@ func main() {
 
 	// Register the handler function to handle all requests to short URL ("/shorten")
 	http.HandleFunc("/shorten", ShortURLHandler)
+
+	// Register the handler function to handle all redirect requests to redirect URL ("/redirect/")
+	http.HandleFunc("/redirect/", redirectURLHandler)
 
 	// Start the HTTP Server on Port 3000
 	fmt.Println("Starting HTTP Server on port: 3000")
